@@ -1,0 +1,14 @@
+{
+  "en": {
+    "aiBody.entry.name": "AI Camera Body",
+    "aiBody.entry.description": "Find body movements (shoulders, elbows, wrists, knees and more) with the camera. Uses MediaPipe."
+  },
+  "ja": {
+    "aiBody.entry.name": "AIカメラ 体",
+    "aiBody.entry.description": "カメラで体の動き（肩・ひじ・手首・ひざなど）を見つけます。MediaPipe を使っています。"
+  },
+  "ja-Hira": {
+    "aiBody.entry.name": "AIカメラ からだ",
+    "aiBody.entry.description": "カメラで からだのうごき（かた・ひじ・てくび・ひざ など）をみつけます。MediaPipe をつかっています。"
+  }
+}
