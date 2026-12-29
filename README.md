@@ -68,6 +68,8 @@ Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を
 - [このサンプルを Xcratch で開く](https://xcratch.github.io/editor/#https://asondemita.github.io/xcx-ai-body/projects/body-tracking.sb3)（拡張機能も一緒に読みこまれます。🏁 を押して、カメラを許可してください）
 - ファイルは [projects/body-tracking.sb3](projects/body-tracking.sb3) です。
 
+<iframe src="https://xcratch.github.io/editor/player#https://asondemita.github.io/xcx-ai-body/projects/body-tracking.sb3" width="540px" height="460px" allow="camera"></iframe>
+
 カメラから少しはなれて、上半身がうつるように立ちましょう。「右手首」を「鼻」や「左ひざ」に変えたり、スプライトのコスチュームをかえたりして、ためしてみましょう。
 
 ## 開発者向け
