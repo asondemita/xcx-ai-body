@@ -158,12 +158,12 @@ describe("blockClass", () => {
     });
 
     test("the extension is named for the body, in every language", () => {
-        expect(blockClass.EXTENSION_NAME).toBe("AIカメラ 体");
-        expect(translations.ja["aiBody.name"]).toBe("AIカメラ 体");
-        expect(translations["ja-Hira"]["aiBody.name"]).toBe("AIカメラ からだ");
+        expect(blockClass.EXTENSION_NAME).toBe("AIカメラ（体）");
+        expect(translations.ja["aiBody.name"]).toBe("AIカメラ（体）");
+        expect(translations["ja-Hira"]["aiBody.name"]).toBe("AIカメラ（からだ）");
         expect(translations.en["aiBody.name"]).toBe("AI Camera Body");
-        expect(entryTranslations.ja["aiBody.entry.name"]).toBe("AIカメラ 体");
-        expect(entryTranslations["ja-Hira"]["aiBody.entry.name"]).toBe("AIカメラ からだ");
+        expect(entryTranslations.ja["aiBody.entry.name"]).toBe("AIカメラ（体）");
+        expect(entryTranslations["ja-Hira"]["aiBody.entry.name"]).toBe("AIカメラ（からだ）");
         expect(entryTranslations.en["aiBody.entry.name"]).toBe("AI Camera Body");
         ["en", "ja", "ja-Hira"].forEach(locale => {
             expect(entryTranslations[locale]["aiBody.entry.description"]).toMatch(/MediaPipe/);

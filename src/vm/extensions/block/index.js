@@ -186,7 +186,7 @@ class ExtensionBlocks {
     static get EXTENSION_NAME () {
         return formatMessage({
             id: 'aiBody.name',
-            default: 'AIカメラ 体',
+            default: 'AIカメラ（体）',
             description: 'name of the extension'
         });
     }

@@ -34,7 +34,7 @@
     "aiBody.posePart.leftAnkle": "left ankle"
   },
   "ja": {
-    "aiBody.name": "AIカメラ 体",
+    "aiBody.name": "AIカメラ（体）",
     "aiBody.videoToggle": "ビデオを [VIDEO_STATE] にする",
     "aiBody.setVideoTransparency": "ビデオの透明度を [TRANSPARENCY] にする",
     "aiBody.startDetection": "体の検出を始める",
@@ -68,7 +68,7 @@
     "aiBody.posePart.leftAnkle": "左足首"
   },
   "ja-Hira": {
-    "aiBody.name": "AIカメラ からだ",
+    "aiBody.name": "AIカメラ（からだ）",
     "aiBody.videoToggle": "ビデオを [VIDEO_STATE] にする",
     "aiBody.setVideoTransparency": "ビデオのとうめいどを [TRANSPARENCY] にする",
     "aiBody.startDetection": "からだを みつけはじめる",
