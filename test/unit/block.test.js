@@ -457,6 +457,18 @@ describe("blockClass", () => {
             expect(code).not.toMatch(/setInterval\(/);
         });
         const code = fs.readFileSync(file, "utf-8");
+        // The only hosts named: the one the extension is published on, and
+        // a link in a comment of scratch-vm's color utility (never fetched).
+        // Protobuf type names ("type.googleapis.com/...") have no scheme
+        // and are not addresses.
+        const hosts = new Set(code.match(/https?:\/\/[A-Za-z0-9.-]+/g) || []);
+        expect([...hosts].sort()).toEqual(["https://asondemita.github.io", "https://stackoverflow.com"]);
+        expect(code).toMatch(/\* https:\/\/stackoverflow\.com/);
+        expect(code.split("https://stackoverflow.com").length).toBe(2);
+        // the library as installed is the one the build patches
+        const library = fs.readFileSync(
+            path.join(ROOT, "node_modules/@mediapipe/tasks-vision/vision_bundle.mjs"), "utf-8");
+        expect(library.split("odml.pa.googleapis.com").length).toBe(2);
         // nothing of the hand / face / object detectors is asked for
         expect(code).not.toMatch(/gesture_recognizer\.task|face_landmarker\.task|efficientdet/);
         expect(code).toMatch(/pose_landmarker_lite\.task/);
