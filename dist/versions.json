@@ -1,0 +1,11 @@
+{
+  "extensionId": "aiBody",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "buildDate": "2026-12-29T10:06:03.149Z",
+      "module": "0.1.0/aiBody.mjs"
+    }
+  ],
+  "latest": "0.1.0"
+}
