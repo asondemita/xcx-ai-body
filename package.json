@@ -1,6 +1,6 @@
 {
   "name": "xcx-ai-body",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "AI Camera Body: body pose tracking extension for Xcratch",
   "extensionId": "aiBody",
   "scripts": {

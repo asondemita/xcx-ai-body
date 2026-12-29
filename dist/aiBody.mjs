@@ -7,19 +7,19 @@ var en$2 = {
 	"aiBody.entry.description": "Find body movements (shoulders, elbows, wrists, knees and more) with the camera. Uses MediaPipe."
 };
 var ja$2 = {
-	"aiBody.entry.name": "AIカメラ 体",
+	"aiBody.entry.name": "AIカメラ（体）",
 	"aiBody.entry.description": "カメラで体の動き（肩・ひじ・手首・ひざなど）を見つけます。MediaPipe を使っています。"
 };
 var translations$1 = {
 	en: en$2,
 	ja: ja$2,
 	"ja-Hira": {
-	"aiBody.entry.name": "AIカメラ からだ",
+	"aiBody.entry.name": "AIカメラ（からだ）",
 	"aiBody.entry.description": "カメラで からだのうごき（かた・ひじ・てくび・ひざ など）をみつけます。MediaPipe をつかっています。"
 }
 };
 
-var version$1 = "0.1.1";
+var version$1 = "0.1.2";
 
 /**
  * This is an extension for Xcratch.
@@ -40,7 +40,7 @@ var entry = {
   get name() {
     return formatMessage$1({
       id: 'aiBody.entry.name',
-      defaultMessage: 'AIカメラ 体',
+      defaultMessage: 'AIカメラ（体）',
       description: 'name of the extension'
     });
   },
@@ -785,7 +785,7 @@ var en = {
 	"aiBody.posePart.leftAnkle": "left ankle"
 };
 var ja = {
-	"aiBody.name": "AIカメラ 体",
+	"aiBody.name": "AIカメラ（体）",
 	"aiBody.videoToggle": "ビデオを [VIDEO_STATE] にする",
 	"aiBody.setVideoTransparency": "ビデオの透明度を [TRANSPARENCY] にする",
 	"aiBody.startDetection": "体の検出を始める",
@@ -822,7 +822,7 @@ var translations = {
 	en: en,
 	ja: ja,
 	"ja-Hira": {
-	"aiBody.name": "AIカメラ からだ",
+	"aiBody.name": "AIカメラ（からだ）",
 	"aiBody.videoToggle": "ビデオを [VIDEO_STATE] にする",
 	"aiBody.setVideoTransparency": "ビデオのとうめいどを [TRANSPARENCY] にする",
 	"aiBody.startDetection": "からだを みつけはじめる",
@@ -1712,7 +1712,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
     get: function get() {
       return formatMessage({
         id: 'aiBody.name',
-        default: 'AIカメラ 体',
+        default: 'AIカメラ（体）',
         description: 'name of the extension'
       });
     }
