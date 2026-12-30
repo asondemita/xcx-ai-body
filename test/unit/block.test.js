@@ -71,6 +71,7 @@ describe("blockClass", () => {
             "stopDetection",
             "setLandmarksVisible",
             "isFound",
+            "isPartFound",
             "---",
             "posePosition"
         ]);
@@ -144,8 +145,8 @@ describe("blockClass", () => {
         const collector = new blockClass(runtime);
         const info = collector.getInfo();
         Object.values(info.menus).forEach(menu => collector[menu.items]());
-        // 1 name + 7 blocks + 3 video states + 2 show/hide + 2 axes + 17 parts
-        expect(ids.size).toBe(32);
+        // 1 name + 8 blocks + 3 video states + 2 show/hide + 2 axes + 17 parts
+        expect(ids.size).toBe(33);
         ids.forEach(id => expect(id).toMatch(/^aiBody\./));
         ["en", "ja", "ja-Hira"].forEach(locale => {
             ids.forEach(id => {
@@ -169,6 +170,28 @@ describe("blockClass", () => {
             expect(entryTranslations[locale]["aiBody.entry.description"]).toMatch(/MediaPipe/);
         });
         expect(translations.ja["aiBody.posePosition"]).toMatch(/^体の/);
+    });
+
+    test("the blocks say find, not detect, in Japanese", () => {
+        const info = new blockClass(makeRuntime()).getInfo();
+        const text = opcode => info.blocks.find(item => item.opcode === opcode).text;
+        expect(text("startDetection")).toBe("体をみつけはじめる");
+        expect(text("stopDetection")).toBe("体をみつけるのをやめる");
+        expect(text("setLandmarksVisible")).toBe("みつけた点を [MODE]");
+        expect(text("isFound")).toBe("体がみつかった");
+        expect(text("isPartFound")).toBe("体の [PART] がみつかった");
+        ["startDetection", "stopDetection", "setLandmarksVisible", "isFound", "isPartFound"].forEach(opcode => {
+            expect(translations.ja[`aiBody.${opcode}`]).toBe(text(opcode));
+        });
+        expect(translations["ja-Hira"]["aiBody.startDetection"]).toBe("からだを みつけはじめる");
+        expect(translations["ja-Hira"]["aiBody.stopDetection"]).toBe("からだを みつけるのをやめる");
+        expect(translations["ja-Hira"]["aiBody.setLandmarksVisible"]).toBe("みつけたてんを [MODE]");
+        expect(translations["ja-Hira"]["aiBody.isFound"]).toBe("からだが みつかった");
+        expect(translations["ja-Hira"]["aiBody.isPartFound"]).toBe("からだの [PART] が みつかった");
+        expect(translations.en["aiBody.isPartFound"]).toBe("body [PART] found ?");
+        ["ja", "ja-Hira"].forEach(locale => {
+            Object.values(translations[locale]).forEach(message => expect(message).not.toMatch(/検出|けんしゅつ/));
+        });
     });
 
     test("WASM version matches the bundled @mediapipe/tasks-vision", () => {
@@ -196,6 +219,8 @@ describe("blockClass", () => {
         expect(block.isFound({})).toBe(false);
         expect(block.posePosition({ PART: "0", AXIS: "x" })).toBe("");
         expect(block.posePosition({ PART: "16", AXIS: "y" })).toBe("");
+        expect(block.isPartFound({ PART: "0" })).toBe(false);
+        expect(block.isPartFound({ PART: "16" })).toBe(false);
     });
 
     test("a body is found while it is detected", () => {
@@ -267,6 +292,99 @@ describe("blockClass", () => {
         expect(block.isFound()).toBe(true);
         // the result object of MediaPipe is not changed
         expect(person[25].hidden).toBeUndefined();
+    });
+
+    test("a body point is found exactly when its position is not empty", () => {
+        const block = new blockClass(makeRuntime(false));
+        const info = block.getInfo();
+        const found = info.blocks.find(item => item.opcode === "isPartFound");
+        const position = info.blocks.find(item => item.opcode === "posePosition");
+        expect(found.blockType).toBe(info.blocks.find(item => item.opcode === "isFound").blockType);
+        // the same menu and default as the position block
+        expect(found.arguments.PART).toEqual(position.arguments.PART);
+        const person = body(0.5, 0.5, 0.9);
+        person[16].visibility = 0.2;
+        person[27].visibility = 0.5;
+        block._setResult({ landmarks: [person] });
+        // the body is found, but the right wrist is out of view
+        expect(block.isFound()).toBe(true);
+        expect(block.isPartFound({ PART: "16" })).toBe(false);
+        expect(block.isPartFound({ PART: "0" })).toBe(true);
+        expect(block.isPartFound({ PART: 15 })).toBe(true);
+        // every landmark number, and numbers out of range, agree with the position block
+        for (let part = -1; part <= 33; part++) {
+            const args = { PART: String(part), AXIS: "x" };
+            expect(block.isPartFound(args)).toBe(block.posePosition(args) !== "");
+        }
+        expect(block.isPartFound({ PART: "33" })).toBe(false);
+        // nobody is found any more
+        block.stopDetection();
+        expect(block.isPartFound({ PART: "0" })).toBe(false);
+    });
+
+    test("the red stop button stops the detection and leaves the video as it is", async () => {
+        const { runtime, calls } = makeDrawingRuntime();
+        const handlers = {};
+        runtime.on = jest.fn((name, handler) => {
+            handlers[name] = handler;
+        });
+        runtime.ioDevices.video.enableVideo = jest.fn(() => Promise.resolve());
+        runtime.ioDevices.video.disableVideo = jest.fn();
+        runtime.ioDevices.video.setPreviewGhost = jest.fn();
+        const block = new blockClass(runtime);
+        expect(runtime.on).toHaveBeenCalledWith("PROJECT_STOP_ALL", expect.any(Function));
+        const task = {};
+        block._task = task;
+        block._enabled = true;
+        block._setResult({ landmarks: [body(0.5, 0.5, 0.9)] });
+        block._drawOverlay();
+        calls.arc = 0;
+        handlers.PROJECT_STOP_ALL();
+        // the same as the stop block: no result, no points
+        expect(block._enabled).toBe(false);
+        expect(block.isFound()).toBe(false);
+        expect(calls.arc).toBe(0);
+        // the video is not touched and the model is kept
+        expect(runtime.ioDevices.video.disableVideo).not.toHaveBeenCalled();
+        expect(runtime.ioDevices.video.enableVideo).not.toHaveBeenCalled();
+        expect(runtime.ioDevices.video.setPreviewGhost).not.toHaveBeenCalled();
+        expect(runtime.ioDevices.video.mirror).toBe(false);
+        expect(block._task).toBe(task);
+        // the green flag stops everything first: the start block resumes
+        await block.startDetection();
+        expect(block._enabled).toBe(true);
+        expect(block._task).toBe(task);
+    });
+
+    test("a stop while the model is loading keeps the detection stopped until it is started again", async () => {
+        const runtime = makeRuntime();
+        const handlers = {};
+        runtime.on = (name, handler) => {
+            handlers[name] = handler;
+        };
+        runtime.ioDevices.video.enableVideo = jest.fn(() => Promise.resolve());
+        const block = new blockClass(runtime);
+        let finish;
+        const loading = new Promise(resolve => {
+            finish = resolve;
+        });
+        block._loadTask = jest.fn(() => loading);
+        const frames = [];
+        global.requestAnimationFrame = jest.fn(callback => frames.push(callback));
+        try {
+            const first = block.startDetection();
+            handlers.PROJECT_STOP_ALL();
+            finish({});
+            await first;
+            // the loop does not start behind the stop button
+            expect(block._enabled).toBe(false);
+            expect(global.requestAnimationFrame).not.toHaveBeenCalled();
+            await block.startDetection();
+            expect(block._enabled).toBe(true);
+            expect(global.requestAnimationFrame).toHaveBeenCalledTimes(1);
+        } finally {
+            delete global.requestAnimationFrame;
+        }
     });
 
     test("the detected points are shown from the start", () => {
@@ -488,8 +606,14 @@ describe("blockClass", () => {
         });
         const used = all.filter(item => item.opcode.startsWith("aiBody_"));
         expect(used.map(item => item.opcode)).toEqual(expect.arrayContaining([
-            "aiBody_startDetection", "aiBody_isFound", "aiBody_posePosition", "aiBody_menu_posePartMenu"
+            "aiBody_startDetection", "aiBody_isPartFound", "aiBody_posePosition", "aiBody_menu_posePartMenu"
         ]));
+        // the wrist can be out of view while the body is found: the sample asks for the wrist
+        expect(used.map(item => item.opcode)).not.toContain("aiBody_isFound");
+        const condition = project.targets[1].blocks[
+            all.find(item => item.opcode === "control_if_else").inputs.CONDITION[1]];
+        expect(condition.opcode).toBe("aiBody_isPartFound");
+        expect(project.targets[1].blocks[condition.inputs.PART[1]].fields.posePartMenu[0]).toBe("16");
         // the points are shown from the start: the sample does not turn them on
         expect(used.map(item => item.opcode)).not.toContain("aiBody_setLandmarksVisible");
         used.forEach(item => {

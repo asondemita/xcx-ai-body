@@ -276,6 +276,13 @@ class ExtensionBlocks {
         this._overlayCtx = null;
         this._overlaySkinId = null;
         this._overlayDrawableId = null;
+
+        // The red stop button stops the detection like the stop block does.
+        // The video stays on and the loaded model is kept, so the start
+        // block resumes at once (the green flag also stops everything first).
+        if (typeof runtime.on === 'function') {
+            runtime.on('PROJECT_STOP_ALL', () => this.stopDetection());
+        }
     }
 
     /**
@@ -325,7 +332,7 @@ class ExtensionBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'aiBody.startDetection',
-                        default: '体の検出を始める',
+                        default: '体をみつけはじめる',
                         description: 'start detecting bodies'
                     })
                 },
@@ -334,7 +341,7 @@ class ExtensionBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'aiBody.stopDetection',
-                        default: '体の検出を止める',
+                        default: '体をみつけるのをやめる',
                         description: 'stop detecting bodies'
                     })
                 },
@@ -343,7 +350,7 @@ class ExtensionBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'aiBody.setLandmarksVisible',
-                        default: '検出した点を [MODE]',
+                        default: 'みつけた点を [MODE]',
                         description: 'show or hide the detected landmarks on the stage'
                     }),
                     arguments: {
@@ -360,6 +367,18 @@ class ExtensionBlocks {
                         default: '体がみつかった',
                         description: 'whether a body is in view'
                     })
+                },
+                {
+                    opcode: 'isPartFound',
+                    blockType: BlockType.BOOLEAN,
+                    text: formatMessage({
+                        id: 'aiBody.isPartFound',
+                        default: '体の [PART] がみつかった',
+                        description: 'whether a body landmark is in view'
+                    }),
+                    arguments: {
+                        PART: {type: ArgumentType.STRING, menu: 'posePartMenu', defaultValue: '0'}
+                    }
                 },
                 '---',
                 {
@@ -650,6 +669,20 @@ class ExtensionBlocks {
     }
 
     /**
+     * A landmark that is in view.
+     * @param {?object} detection - a detection or null.
+     * @param {*} part - landmark index from a block argument.
+     * @returns {?object} - the landmark, or null when it is not detected
+     *   (nobody is found, there is no such landmark, or it is out of view).
+     */
+    _landmark (detection, part) {
+        if (!detection) return null;
+        const landmark = detection.landmarks[Math.floor(Cast.toNumber(part))];
+        if (!landmark || isHidden(landmark)) return null;
+        return landmark;
+    }
+
+    /**
      * Stage coordinate of a landmark.
      * @param {?object} detection - a detection or null.
      * @param {*} part - landmark index from a block argument.
@@ -657,11 +690,19 @@ class ExtensionBlocks {
      * @returns {number|string} - the coordinate, or '' when it is not detected.
      */
     _coordinate (detection, part, axis) {
-        if (!detection) return '';
-        const landmark = detection.landmarks[Math.floor(Cast.toNumber(part))];
-        if (!landmark || isHidden(landmark)) return '';
+        const landmark = this._landmark(detection, part);
+        if (!landmark) return '';
         if (Cast.toString(axis) === 'y') return round1(toStageY(landmark.y));
         return round1(toStageX(landmark.x, this._isMirrored()));
+    }
+
+    /**
+     * @param {object} args - block arguments.
+     * @returns {boolean} - whether the position block reports a value for
+     *   this body point now.
+     */
+    isPartFound (args) {
+        return this._landmark(this._detection(), args.PART) !== null;
     }
 
     posePosition (args) {

@@ -2,7 +2,7 @@
 """Write projects/body-tracking.sb3, the sample project of the manual.
 
 A ball follows the right wrist of the person in the camera, and hides while
-no body is found (or while the wrist is out of view).
+the wrist is not found (nobody is in view, or the wrist is out of view).
 
 Usage: python3 scripts/make-sample-project.py [extension URL] [output file]
 """
@@ -58,15 +58,20 @@ def block(opcode, parent=None, next_=None, inputs=None, fields=None, **extra):
     return data
 
 
-def wrist_position(blocks, name, axis, parent):
-    """A 「体の [右手首] の [axis]」 reporter with its menu shadow."""
+def wrist_block(blocks, name, opcode, parent, fields=None):
+    """A block of the extension about the right wrist, with its menu shadow."""
     blocks[name] = block(
-        'aiBody_posePosition', parent=parent,
+        opcode, parent=parent,
         inputs={'PART': [1, name + '_part']},
-        fields={'AXIS': [axis, None]})
+        fields=fields)
     blocks[name + '_part'] = block(
         'aiBody_menu_posePartMenu', parent=name,
         fields={'posePartMenu': [RIGHT_WRIST, None]}, shadow=True)
+
+
+def wrist_position(blocks, name, axis, parent):
+    """A 「体の [右手首] の [axis]」 reporter."""
+    wrist_block(blocks, name, 'aiBody_posePosition', parent, {'AXIS': [axis, None]})
 
 
 # The detected points are shown from the start, so no block turns them on.
@@ -80,7 +85,6 @@ blocks = {
         'SUBSTACK': [2, 'show'],
         'SUBSTACK2': [2, 'hide']
     }),
-    'found': block('aiBody_isFound', parent='if'),
     'show': block('looks_show', parent='if', next_='goto'),
     'goto': block('motion_gotoxy', parent='show', inputs={
         'X': [3, 'wrist_x', [4, '0']],
@@ -88,6 +92,9 @@ blocks = {
     }),
     'hide': block('looks_hide', parent='if')
 }
+# 「体の [右手首] がみつかった」: the position blocks report empty while the
+# wrist is out of view, even when the body itself is found.
+wrist_block(blocks, 'found', 'aiBody_isPartFound', 'if')
 wrist_position(blocks, 'wrist_x', 'x', 'goto')
 wrist_position(blocks, 'wrist_y', 'y', 'goto')
 
