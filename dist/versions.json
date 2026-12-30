@@ -2,6 +2,11 @@
   "extensionId": "aiBody",
   "versions": [
     {
+      "version": "0.1.5",
+      "buildDate": "2026-12-30T03:02:14.696Z",
+      "module": "0.1.5/aiBody.mjs"
+    },
+    {
       "version": "0.1.4",
       "buildDate": "2026-12-30T01:06:41.700Z",
       "module": "0.1.4/aiBody.mjs"
@@ -27,5 +32,5 @@
       "module": "0.1.0/aiBody.mjs"
     }
   ],
-  "latest": "0.1.4"
+  "latest": "0.1.5"
 }
