@@ -3,7 +3,7 @@
 カメラにうつった人の **体** の動きを見つけられる [Xcratch](https://xcratch.github.io/) の拡張機能です。
 Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を使って、鼻・肩・ひじ・手首・腰・ひざ・足首などの場所をステージの座標で調べられます。
 
-顔や物を見つけたいときは、別の拡張機能「[AIカメラ（顔）](https://asondemita.github.io/xcx-ai-face/)」「[AIカメラ（物）](https://asondemita.github.io/xcx-ai-object/)」を使います。
+顔や物、手を見つけたいときは、別の拡張機能「[AIカメラ（顔）](https://asondemita.github.io/xcx-ai-face/)」「[AIカメラ（物）](https://asondemita.github.io/xcx-ai-object/)」「[AIカメラ（手）](https://asondemita.github.io/xcx-ai-hand/)」を使います。
 
 ## 使い方（Xcratch への入れ方）
 
