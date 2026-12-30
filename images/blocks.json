@@ -17,21 +17,21 @@
     {
       "opcode": "startDetection",
       "file": "images/blocks/startDetection.png",
-      "alt": "体の検出を始める",
-      "width": 141,
+      "alt": "体をみつけはじめる",
+      "width": 152,
       "height": 49
     },
     {
       "opcode": "stopDetection",
       "file": "images/blocks/stopDetection.png",
-      "alt": "体の検出を止める",
-      "width": 141,
+      "alt": "体をみつけるのをやめる",
+      "width": 173,
       "height": 49
     },
     {
       "opcode": "setLandmarksVisible",
       "file": "images/blocks/setLandmarksVisible.png",
-      "alt": "検出した点を [隠す]",
+      "alt": "みつけた点を [隠す]",
       "width": 175,
       "height": 49
     },
@@ -40,6 +40,13 @@
       "file": "images/blocks/isFound.png",
       "alt": "体がみつかった",
       "width": 149,
+      "height": 38
+    },
+    {
+      "opcode": "isPartFound",
+      "file": "images/blocks/isPartFound.png",
+      "alt": "体の [鼻] がみつかった",
+      "width": 210,
       "height": 38
     },
     {
@@ -52,7 +59,7 @@
   ],
   "sample": {
     "file": "images/sample.png",
-    "alt": "🏁 が押されたとき / 体の検出を始める / ずっと { もし ＜体がみつかった＞ なら { 表示する / x座標を (体の [右手首] の [x座標])、y座標を (体の [右手首] の [y座標]) にする } でなければ { 隠す } }",
+    "alt": "🏁 が押されたとき / 体をみつけはじめる / ずっと { もし ＜体の [右手首] がみつかった＞ なら { 表示する / x座標を (体の [右手首] の [x座標])、y座標を (体の [右手首] の [y座標]) にする } でなければ { 隠す } }",
     "width": 624,
     "height": 324
   }

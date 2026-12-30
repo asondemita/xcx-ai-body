@@ -19,7 +19,7 @@ var translations$1 = {
 }
 };
 
-var version$1 = "0.1.5";
+var version$1 = "0.1.6";
 
 /**
  * This is an extension for Xcratch.
@@ -758,6 +758,7 @@ var en = {
 	"aiBody.stopDetection": "stop detecting body",
 	"aiBody.setLandmarksVisible": "[MODE] detected points",
 	"aiBody.isFound": "body found ?",
+	"aiBody.isPartFound": "body [PART] found ?",
 	"aiBody.posePosition": "body [PART] [AXIS]",
 	"aiBody.videoState.on": "on",
 	"aiBody.videoState.off": "off",
@@ -788,10 +789,11 @@ var ja = {
 	"aiBody.name": "AIカメラ（体）",
 	"aiBody.videoToggle": "ビデオを [VIDEO_STATE] にする",
 	"aiBody.setVideoTransparency": "ビデオの透明度を [TRANSPARENCY] にする",
-	"aiBody.startDetection": "体の検出を始める",
-	"aiBody.stopDetection": "体の検出を止める",
-	"aiBody.setLandmarksVisible": "検出した点を [MODE]",
+	"aiBody.startDetection": "体をみつけはじめる",
+	"aiBody.stopDetection": "体をみつけるのをやめる",
+	"aiBody.setLandmarksVisible": "みつけた点を [MODE]",
 	"aiBody.isFound": "体がみつかった",
+	"aiBody.isPartFound": "体の [PART] がみつかった",
 	"aiBody.posePosition": "体の [PART] の [AXIS]",
 	"aiBody.videoState.on": "入",
 	"aiBody.videoState.off": "切",
@@ -829,6 +831,7 @@ var translations = {
 	"aiBody.stopDetection": "からだを みつけるのをやめる",
 	"aiBody.setLandmarksVisible": "みつけたてんを [MODE]",
 	"aiBody.isFound": "からだが みつかった",
+	"aiBody.isPartFound": "からだの [PART] が みつかった",
 	"aiBody.posePosition": "からだの [PART] の [AXIS]",
 	"aiBody.videoState.on": "いり",
 	"aiBody.videoState.off": "きり",
@@ -1084,6 +1087,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
    * @param {Runtime} runtime - the Scratch 3.0 runtime.
    */
   function ExtensionBlocks(runtime) {
+    var _this = this;
     _classCallCheck(this, ExtensionBlocks);
     /**
      * The Scratch 3.0 runtime.
@@ -1119,6 +1123,15 @@ var ExtensionBlocks = /*#__PURE__*/function () {
     this._overlayCtx = null;
     this._overlaySkinId = null;
     this._overlayDrawableId = null;
+
+    // The red stop button stops the detection like the stop block does.
+    // The video stays on and the loaded model is kept, so the start
+    // block resumes at once (the green flag also stops everything first).
+    if (typeof runtime.on === 'function') {
+      runtime.on('PROJECT_STOP_ALL', function () {
+        return _this.stopDetection();
+      });
+    }
   }
 
   /**
@@ -1169,7 +1182,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           blockType: BlockType.COMMAND,
           text: formatMessage({
             id: 'aiBody.startDetection',
-            default: '体の検出を始める',
+            default: '体をみつけはじめる',
             description: 'start detecting bodies'
           })
         }, {
@@ -1177,7 +1190,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           blockType: BlockType.COMMAND,
           text: formatMessage({
             id: 'aiBody.stopDetection',
-            default: '体の検出を止める',
+            default: '体をみつけるのをやめる',
             description: 'stop detecting bodies'
           })
         }, {
@@ -1185,7 +1198,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           blockType: BlockType.COMMAND,
           text: formatMessage({
             id: 'aiBody.setLandmarksVisible',
-            default: '検出した点を [MODE]',
+            default: 'みつけた点を [MODE]',
             description: 'show or hide the detected landmarks on the stage'
           }),
           arguments: {
@@ -1205,6 +1218,21 @@ var ExtensionBlocks = /*#__PURE__*/function () {
             default: '体がみつかった',
             description: 'whether a body is in view'
           })
+        }, {
+          opcode: 'isPartFound',
+          blockType: BlockType.BOOLEAN,
+          text: formatMessage({
+            id: 'aiBody.isPartFound',
+            default: '体の [PART] がみつかった',
+            description: 'whether a body landmark is in view'
+          }),
+          arguments: {
+            PART: {
+              type: ArgumentType.STRING,
+              menu: 'posePartMenu',
+              defaultValue: '0'
+            }
+          }
         }, '---', {
           opcode: 'posePosition',
           blockType: BlockType.REPORTER,
@@ -1397,10 +1425,10 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_loadFileset",
     value: function _loadFileset() {
-      var _this = this;
+      var _this2 = this;
       if (!this._filesetPromise) {
         this._filesetPromise = rh.forVisionTasks(wasmBaseURL(extensionURL)).catch(function (error) {
-          _this._filesetPromise = null;
+          _this2._filesetPromise = null;
           throw error;
         });
       }
@@ -1433,19 +1461,19 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_loadTask",
     value: function _loadTask() {
-      var _this2 = this;
+      var _this3 = this;
       if (this._task) return Promise.resolve(this._task);
       if (!this._taskPromise) {
         this._taskPromise = this._loadFileset().then(function (fileset) {
-          return _this2._createTask(fileset, 'GPU').catch(function () {
-            return _this2._createTask(fileset, 'CPU');
+          return _this3._createTask(fileset, 'GPU').catch(function () {
+            return _this3._createTask(fileset, 'CPU');
           });
         }).then(function (task) {
-          _this2._task = task;
+          _this3._task = task;
           return task;
         }).catch(function (error) {
           // Forget the failure so the block can be tried again.
-          _this2._taskPromise = null;
+          _this3._taskPromise = null;
           // eslint-disable-next-line no-console
           console.error('AI Camera Body: failed to load the detector', error);
           return null;
@@ -1462,12 +1490,12 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "startDetection",
     value: function startDetection() {
-      var _this3 = this;
+      var _this4 = this;
       this._enabled = true;
       // Detection needs the camera, so turn it on when it is off.
       var video = this._videoElement() ? Promise.resolve() : this._enableVideo(!this._isMirrored());
       return Promise.all([video, this._loadTask()]).then(function () {
-        _this3._scheduleLoop();
+        _this4._scheduleLoop();
       });
     }
   }, {
@@ -1490,15 +1518,15 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_scheduleLoop",
     value: function _scheduleLoop() {
-      var _this4 = this;
+      var _this5 = this;
       if (this._loopScheduled) return;
       if (!this._enabled) return;
       if (typeof requestAnimationFrame !== 'function') return;
       this._loopScheduled = true;
       requestAnimationFrame(function () {
-        _this4._loopScheduled = false;
-        _this4._detectFrame();
-        _this4._scheduleLoop();
+        _this5._loopScheduled = false;
+        _this5._detectFrame();
+        _this5._scheduleLoop();
       });
     }
 
@@ -1580,6 +1608,22 @@ var ExtensionBlocks = /*#__PURE__*/function () {
     }
 
     /**
+     * A landmark that is in view.
+     * @param {?object} detection - a detection or null.
+     * @param {*} part - landmark index from a block argument.
+     * @returns {?object} - the landmark, or null when it is not detected
+     *   (nobody is found, there is no such landmark, or it is out of view).
+     */
+  }, {
+    key: "_landmark",
+    value: function _landmark(detection, part) {
+      if (!detection) return null;
+      var landmark = detection.landmarks[Math.floor(Cast.toNumber(part))];
+      if (!landmark || isHidden(landmark)) return null;
+      return landmark;
+    }
+
+    /**
      * Stage coordinate of a landmark.
      * @param {?object} detection - a detection or null.
      * @param {*} part - landmark index from a block argument.
@@ -1589,11 +1633,21 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_coordinate",
     value: function _coordinate(detection, part, axis) {
-      if (!detection) return '';
-      var landmark = detection.landmarks[Math.floor(Cast.toNumber(part))];
-      if (!landmark || isHidden(landmark)) return '';
+      var landmark = this._landmark(detection, part);
+      if (!landmark) return '';
       if (Cast.toString(axis) === 'y') return round1(toStageY(landmark.y));
       return round1(toStageX(landmark.x, this._isMirrored()));
+    }
+
+    /**
+     * @param {object} args - block arguments.
+     * @returns {boolean} - whether the position block reports a value for
+     *   this body point now.
+     */
+  }, {
+    key: "isPartFound",
+    value: function isPartFound(args) {
+      return this._landmark(this._detection(), args.PART) !== null;
     }
   }, {
     key: "posePosition",
@@ -1637,7 +1691,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_drawOverlay",
     value: function _drawOverlay() {
-      var _this5 = this;
+      var _this6 = this;
       // Nothing to draw or to clear before the overlay is needed.
       if (this._overlaySkinId === null && (!this._landmarksVisible || this._detections.length === 0)) return;
       if (!this._ensureOverlay()) return;
@@ -1652,8 +1706,8 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           };
         };
         this._detections.forEach(function (pose) {
-          _this5._drawLines(ctx, pose.landmarks, jc.POSE_CONNECTIONS, OVERLAY_COLOR, 4, point);
-          _this5._drawDots(ctx, pose.landmarks, OVERLAY_COLOR, 5, point);
+          _this6._drawLines(ctx, pose.landmarks, jc.POSE_CONNECTIONS, OVERLAY_COLOR, 4, point);
+          _this6._drawDots(ctx, pose.landmarks, OVERLAY_COLOR, 5, point);
         });
       }
       this.runtime.renderer.updateBitmapSkin(this._overlaySkinId, this._overlayCanvas, OVERLAY_SCALE);
